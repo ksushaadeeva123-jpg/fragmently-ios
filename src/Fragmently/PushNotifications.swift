@@ -160,7 +160,7 @@ func handleFCMToken(attempt: Int = 0){
                 return
             }
             print("Error fetching FCM registration token: \(String(describing: error))")
-            checkViewAndEvaluate(event: "push-token", detail: "'ERROR GET TOKEN'")
+            checkViewAndEvaluate(event: "push-token", detail: "ERROR GET TOKEN")
         }
     })
 }
@@ -174,12 +174,6 @@ func handleFCMTokenIfAuthorized(){
             break
         }
     }
-}
-
-func sendPushRegistrationErrorToWebView(code: String){
-    print("Push registration unavailable: \(code)")
-    checkViewAndEvaluate(event: "push-registration-error", detail: "'\(code)'")
-    checkViewAndEvaluate(event: "push-token", detail: "'ERROR GET TOKEN'")
 }
 
 func sendPushToWebView(userInfo: [AnyHashable: Any]){
