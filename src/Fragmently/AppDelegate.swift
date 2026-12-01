@@ -12,6 +12,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
 
         FirebaseApp.configure()
+        logFirebaseBundleIdMismatch()
 
         // [START set_messaging_delegate]
         Messaging.messaging().delegate = self
@@ -33,6 +34,15 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         }
 
         return true
+      }
+
+      func logFirebaseBundleIdMismatch() {
+        guard let path = Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist"),
+              let plist = NSDictionary(contentsOfFile: path),
+              let expected = plist["BUNDLE_ID"] as? String,
+              let actual = Bundle.main.bundleIdentifier,
+              expected != actual else { return }
+        print("Firebase bundle id mismatch: plist=\(expected) app=\(actual)")
       }
 
       // [START receive_message]
@@ -78,6 +88,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
       // [END receive_message]
       func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
         print("Unable to register for remote notifications: \(error.localizedDescription)")
+        sendPushRegistrationErrorToWebView(code: "apns-unavailable")
       }
     }
 
